@@ -1,5 +1,4 @@
 import 'package:habit_tracker/features/habit/data/models/habit_model.dart';
-import 'package:habit_tracker/features/habit/domain/entitites/habit.dart';
 import 'package:hive/hive.dart';
 
 import 'habit_local_datasource.dart';
@@ -20,7 +19,9 @@ class HabitLocalDatasourceImpl extends HabitLocalDatasource {
   @override
   Future<void> deleteHabit(String habitId) async {
     final box = await _openBox();
-    await box.delete(habitId);
+    if(box.containsKey(habitId)) {
+      await box.delete(habitId);
+    }
   }
 
   @override

@@ -22,12 +22,13 @@ class Habit extends Equatable {
   ];
 
   Habit copyWith({
+    String? title,
    Set<DateTime>? completedDays,
    int? currentStreak,
 }) {
     return Habit(
       id: id,
-      title: title,
+      title: title ?? this.title,
       completedDays: completedDays ?? this.completedDays,
       currentStreak: currentStreak ?? this.currentStreak,
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../domain/entitites/habit.dart';
 import '../cubits/habit_cubit.dart';
 import '../cubits/habit_state.dart';
 import 'habit_calendar_page.dart';
@@ -28,45 +29,78 @@ class HabitsPage extends StatelessWidget {
               );
             }
 
-            return AnimatedSwitcher(duration: Duration(microseconds: 300),
-            child: ListView.builder(
-              key: ValueKey(state.habits.length),
-              itemCount: state.habits.length,
-              itemBuilder: (context, index) {
-                final habit = state.habits[index];
+            return AnimatedSwitcher(
+              duration: Duration(microseconds: 300),
+              child: ListView.builder(
+                key: ValueKey(state.habits.length),
+                itemCount: state.habits.length,
+                itemBuilder: (context, index) {
+                  final habit = state.habits[index];
 
-                return InkWell(
-                  onTap: () {
-                    Navigator.push(context, MaterialPageRoute(
-                      builder: (_) => HabitCalendarPage(habit: habit),
-                    ));
-                  },
-                  child: Card(
-                    elevation: 3,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: ListTile(
-                      title: Text(habit.title,
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold
+                  return InkWell(
+                      onTap: () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => HabitCalendarPage(habit: habit),
+                            ));
+                      },
+                      child: Dismissible(
+                        key: Key(habit.id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          color: Colors.red,
+                          alignment: Alignment.centerRight,
+                          padding: EdgeInsets.only(right: 16),
+                          child: Icon(
+                            Icons.delete,
+                            color: Colors.white,
+                          ),
                         ),
-                      ),
-                      subtitle: Text('🔥 Streak: ${habit.currentStreak}'),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.check_circle, color: Colors.green),
-                        onPressed: () {
-                          context
-                              .read<HabitCubit>()
-                              .markHabitCompleted(habit.id, DateTime.now());
+                        onDismissed: (_) {
+                          context.read<HabitCubit>().deleteHabitById(habit.id);
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Habit Deleted')));
                         },
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+                        child: Card(
+                          elevation: 3,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          margin:
+                              EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          child: ListTile(
+                              title: Text(
+                                habit.title,
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              subtitle:
+                                  Text('🔥 Streak: ${habit.currentStreak}'),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                      onPressed: () {
+                                        _showEditHabitDialog(context, habit);
+                                      },
+                                      icon: Icon(Icons.edit)),
+                                  IconButton(
+                                    icon: const Icon(Icons.check_circle,
+                                        color: Colors.green),
+                                    onPressed: () {
+                                      context
+                                          .read<HabitCubit>()
+                                          .markHabitCompleted(
+                                              habit.id, DateTime.now());
+                                    },
+                                  ),
+                                ],
+                              )),
+                        ),
+                      ));
+                },
+              ),
             );
           }
 
@@ -122,4 +156,33 @@ class HabitsPage extends StatelessWidget {
       },
     );
   }
+}
+
+void _showEditHabitDialog(BuildContext context, Habit habit) {
+  final controller = TextEditingController(text: habit.title);
+
+  showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+            title: Text('Edit Habit'),
+            content: TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                hintText: 'Habit name',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                  onPressed: () {
+                    final updateHabit = habit.copyWith(title: controller.text);
+                    context.read<HabitCubit>().updateHabitData(updateHabit);
+                    Navigator.pop(context);
+                  },
+                  child: Text('Save'))
+            ],
+          ));
 }

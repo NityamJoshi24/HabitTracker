@@ -7,6 +7,8 @@ import 'package:habit_tracker/features/habit/domain/usecases/add_habit.dart';
 import 'package:habit_tracker/features/habit/domain/usecases/get_habits.dart';
 
 import 'features/habit/domain/usecases/complete_habit.dart';
+import 'features/habit/domain/usecases/delete_habit.dart';
+import 'features/habit/domain/usecases/update_habit.dart';
 
 final sl = GetIt.instance;
 
@@ -20,4 +22,6 @@ Future<void> init() async {
   sl.registerLazySingleton(() => AddHabit(sl()));
   sl.registerLazySingleton(() => GetHabits(sl()));
   sl.registerLazySingleton(() => CompleteHabit(sl()));
+  sl.registerLazySingleton(() => DeleteHabit(sl()));
+  sl.registerLazySingleton(() => UpdateHabit(sl()));
 }

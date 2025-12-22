@@ -4,17 +4,26 @@ import 'package:habit_tracker/features/habit/domain/usecases/add_habit.dart';
 import 'package:habit_tracker/features/habit/domain/usecases/complete_habit.dart';
 import 'package:habit_tracker/features/habit/domain/usecases/get_habits.dart';
 
+import '../../domain/entitites/habit.dart';
+import '../../domain/usecases/delete_habit.dart';
+import '../../domain/usecases/update_habit.dart';
 import 'habit_state.dart';
 
 class HabitCubit extends Cubit<HabitState> {
   final AddHabit addHabit;
   final GetHabits getHabits;
   final CompleteHabit completeHabit;
+  final DeleteHabit deleteHabit;
+  final UpdateHabit updateHabit;
+
+
 
   HabitCubit({
     required this.addHabit,
     required this.getHabits,
     required this.completeHabit,
+    required this.deleteHabit,
+    required this.updateHabit
 }) : super(HabitInitial());
 
 
@@ -49,6 +58,24 @@ class HabitCubit extends Cubit<HabitState> {
       await loadHabits();
     }catch (e) {
       emit(HabitError('Failed to mark habit completed'));
+    }
+  }
+
+  Future<void> deleteHabitById(String habitId) async {
+    try{
+      await deleteHabit(habitId);
+      await loadHabits();
+    }catch (e) {
+      emit(HabitError('Failed to delete habit'));
+    }
+  }
+
+  Future<void> updateHabitData(Habit habit) async {
+    try{
+      await updateHabit(habit);
+      await loadHabits();
+    }catch (e) {
+      emit(HabitError('Failed to update habit'));
     }
   }
 }

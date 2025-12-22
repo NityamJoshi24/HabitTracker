@@ -24,6 +24,8 @@ class MyApp extends StatelessWidget {
         addHabit: di.sl(),
         getHabits: di.sl(),
         completeHabit: di.sl(),
+        deleteHabit: di.sl(),
+        updateHabit: di.sl(),
       )..loadHabits(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
